@@ -50,7 +50,8 @@ export type Operation =
   /** Begins a check's session. Its outcome steps travel with it, as the browser side needs them for evidence; so does
    * its credential binding table when the browser side holds the secret values. */
   | { kind: 'initialize'; assertions?: Step[]; bindings?: StepBindings[] }
-  | { kind: 'newContext'; viewport: { width: number; height: number }; recordVideo: boolean }
+  /** `record`: the browser side records the check, as video or, when it holds secrets, as a masked recording. */
+  | { kind: 'newContext'; viewport: { width: number; height: number }; record: boolean }
   | { kind: 'prepareContext'; defaultTimeoutMs: number }
   | { kind: 'newPage' }
   | { kind: 'installNavigationGuard' }

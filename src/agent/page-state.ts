@@ -1,6 +1,8 @@
 import { bindDOMLocator, type NativeLocatorLease } from './dom-reader.js';
 import type { Page, Locator, ElementHandle } from 'playwright';
 import { randomUUID } from 'node:crypto';
+import { CREDENTIAL_TEXT } from '../security/credential-patterns.js';
+import { NO_CAPTURE_CLASS } from '../../shared/environment-values.js';
 import { redactText, redactionValues } from '../security/redaction.js';
 import sharp from 'sharp';
 import type { PageState } from './types.js';
@@ -183,6 +185,13 @@ async function captureScreenshotOnce(page: Page, timeoutMs: number, secrets: rea
   return boundedRead(() => work, { deadline, label: 'Screenshot capture', check });
 }
 
+/** Each page's extra masked elements: `zc-no-capture` and the environment's mask selectors (docs/masked-recordings.md). */
+const maskSelectors = new WeakMap<Page, string>();
+/** Sets the mask selectors a page's screenshots cover, besides `zc-no-capture`; the caller has checked that they parse. */
+export function setScreenshotMaskSelectors(page: Page, selectors: readonly string[]): void {
+  maskSelectors.set(page, [`.${NO_CAPTURE_CLASS}`, ...selectors].join(', '));
+}
+
 async function captureScreenshotWork(page: Page, deadline: number, secrets: readonly string[], targetPolicy?: TargetPolicy): Promise<Buffer> {
   const remaining = () => {
     if (page.isClosed()) throw new Error('Browser page closed during screenshot capture.');
@@ -242,6 +251,9 @@ async function captureScreenshotWork(page: Page, deadline: number, secrets: read
       }
       mask.push(frame.locator('input, textarea, [contenteditable=""], [contenteditable="true" i], [contenteditable="plaintext-only" i]'));
       for (const secret of redactionValues(secrets)) mask.push(frame.getByText(secret, { exact: false }));
+      // Anything that looks like a credential, configured or not, and what the customer marked (docs/masked-recordings.md).
+      mask.push(frame.getByText(CREDENTIAL_TEXT));
+      mask.push(frame.locator(maskSelectors.get(page) ?? `.${NO_CAPTURE_CLASS}`));
     }
     const raw = await read(async () => {
       try { return await page.screenshot({ type: 'png', fullPage: false, timeout: remaining(), mask }); }

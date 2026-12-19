@@ -7,6 +7,7 @@ import { validateAllowedOrigins, validateSecretOrigins } from '../../../shared/o
 import { hasYamlStepComment, YAML_STEP_COMMENT_REMEDY } from '../../../src/parser/yaml-step-comments.js';
 import { assertNoSecretLiterals } from '../../../src/security/check-secrets.js';
 import { containsSecretValue } from '../../../src/security/redaction.js';
+import { validateMaskSelectors } from '../../../shared/environment-values.js';
 
 const ENVIRONMENTS: EnvironmentName[] = ['dev', 'staging', 'production'];
 
@@ -18,6 +19,8 @@ export interface LocalRun {
   secrets: Record<string, string>;
   /** Which environment variable holds each secret. */
   variables: Record<string, string>;
+  /** CSS selectors whose text this machine's recordings and screenshots mask. */
+  maskSelectors: string[];
   grants: Record<string, string[]>;
   checks: CheckDefinition[];
 }
@@ -53,6 +56,8 @@ export async function readLocalRun(projectDir: string, paths: string[], environm
   const allowedOrigins = validateAllowedOrigins(selected.allowed_origins, `${chosen}.allowed_origins`);
   const grants = validateSecretOrigins(selected.secret_origins, secrets, selected.url, allowedOrigins, `${chosen}.secret_origins`);
 
+  const maskSelectors = validateMaskSelectors(selected.mask_selectors, `${chosen}.mask_selectors`);
+
   const execution = project.execution ?? {};
   const config: ExecutionConfig = {
     url: selected.url, loginSteps: selected.login_steps ?? [], allowedOrigins, secretNames: Object.keys(secrets),
@@ -65,7 +70,7 @@ export async function readLocalRun(projectDir: string, paths: string[], environm
   // YAML is never rewritten.
   assertNoSecretLiterals(checks, Object.values(secrets));
   if (containsSecretValue(config.loginSteps, Object.values(secrets))) throw new Error(`${chosen}.login_steps in zerocheck.yaml contains a configured secret value. Replace the literal with a \${NAME} reference before running.`);
-  return { projectId: project.project, environment: chosen, config, secrets, variables: names, grants, checks };
+  return { projectId: project.project, environment: chosen, config, secrets, variables: names, maskSelectors, grants, checks };
 }
 
 /** The selected YAML files, as the instance names them: a path id and a content revision. */

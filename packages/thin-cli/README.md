@@ -33,7 +33,7 @@ npx zerocheck login
 npx zerocheck run
 ```
 
-`login` prints a URL and a code for you to approve in your browser. `run` executes the tests in your configured test directory and prints each result with a link to the run. Open it to see the steps and screenshots, and the recording of each test that uses no configured secrets. To run one test, use its path: `npx zerocheck run zerocheck/tests/discount-code.yaml`.
+`login` prints a URL and a code for you to approve in your browser. `run` executes the tests in your configured test directory and prints each result with a link to the run. Open it to see the steps, screenshots and a recording of each test. In a test that uses configured secrets, those values and every typed field are masked in the screenshots and the recording. To run one test, use its path: `npx zerocheck run zerocheck/tests/discount-code.yaml`.
 
 In CI, set `ZEROCHECK_API` and a project token from Settings as `ZEROCHECK_TOKEN` instead of signing in.
 

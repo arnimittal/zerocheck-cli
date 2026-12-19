@@ -39,7 +39,7 @@ export class OperatorHost {
     if (assertions) this.options.assertions = assertions;
     const current = this.session?.settled;
     if (this.sessions && current !== 'unused') {
-      if (current) void this.session!.closeContext().catch(() => {});
+      if (current) void this.session!.dispose().catch(() => {});
       const next = this.sessions();
       this.session = next.session; this.options.credentials = next.credentials; this.page = undefined; this.observation = undefined;
       this.state = new OperatorState(); this.state.onMutation(() => this.emit({ type: 'mutation' }));
@@ -123,7 +123,7 @@ export class OperatorHost {
       case 'confirmProgress': return this.operator.confirmProgress(operation.assertion, deadline(operation.budgetMs));
       case 'resetProgress': return this.operator.resetProgress();
       case 'initialize': this.beginCheck(operation.assertions, operation.bindings); return this.browser.initialize();
-      case 'newContext': return this.browser.newContext({ viewport: operation.viewport, recordVideo: operation.recordVideo });
+      case 'newContext': return this.browser.newContext({ viewport: operation.viewport, record: operation.record });
       case 'prepareContext': return this.browser.prepareContext(operation.defaultTimeoutMs);
       case 'newPage': this.page = new PageOperator(await this.browser.newPage(), this.state, this.options); return;
       case 'installNavigationGuard': return this.browser.installNavigationGuard();

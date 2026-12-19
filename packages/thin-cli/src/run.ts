@@ -20,7 +20,7 @@ export interface RunOptions { projectDir: string; env?: string; json?: string; f
  * needs, never a secret value, so finishing it does not depend on the project's files as they are now. */
 interface ActiveRun { runId: string; projectId: string; side: BrowserConfig }
 /** The target, its origins, which environment variable holds each secret, and where each secret may be sent. */
-interface BrowserConfig { url: string; allowedOrigins: string[]; variables: Record<string, string>; grants: Record<string, string[]> }
+interface BrowserConfig { url: string; allowedOrigins: string[]; variables: Record<string, string>; grants: Record<string, string[]>; maskSelectors?: string[] }
 interface Context {
   dataDir: string; activePath: string; token: string; base: string; headed: boolean; signal: AbortSignal;
   /** The unfinished run this invocation is driving, and its journal while this process holds it. */
@@ -60,7 +60,7 @@ export async function runCommand(paths: string[], options: RunOptions): Promise<
     const local = await readLocalRun(projectDir, paths, options.env);
     if (controller.signal.aborted) { process.exitCode = 2; return; }
     const active: ActiveRun = { runId: randomUUID(), projectId: local.projectId,
-      side: { url: local.config.url, allowedOrigins: local.config.allowedOrigins ?? [], variables: local.variables, grants: local.grants } };
+      side: { url: local.config.url, allowedOrigins: local.config.allowedOrigins ?? [], variables: local.variables, grants: local.grants, maskSelectors: local.maskSelectors } };
     // Recorded, and its journal opened, before the instance hears of it: a crash or Ctrl-C from here on finds the run.
     writeActive(context.activePath, active);
     const journalPath = join(dataDir, 'runs', `${active.runId}.journal`);
@@ -116,7 +116,7 @@ function browserSide(side: BrowserConfig, secrets: Record<string, string>, video
   // The values and their grants live here, with the destination checks that guard them; each check gets its own session.
   const credentials = Object.keys(secrets).length ? () => new CredentialSession(secrets, side.grants, policy) : undefined;
   mkdirSync(videoDir, { recursive: true, mode: 0o700 });
-  return localBrowserSide({ policy, secrets: Object.values(secrets), credentials, videoDir, headless: !headed }, emit);
+  return localBrowserSide({ policy, secrets: Object.values(secrets), credentials, videoDir, headless: !headed, maskSelectors: side.maskSelectors ?? [] }, emit);
 }
 
 /** The values set on this machine now. One that is missing fails only the checks that use it, on the browser side. */

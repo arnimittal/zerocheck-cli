@@ -6,7 +6,7 @@ const STRUCTURED_ID_RE = /\b(?:cus|acct|user|session|tok|pi|ch)_[A-Za-z0-9]{8,}\
 const SSN_RE = /\b\d{3}-\d{2}-\d{4}\b/g;
 const CARD_RE = /\b(?:\d[ -]*?){13,19}\b/g;
 const PHONE_RE = /\b(?:\+?\d[\d(). -]{8,}\d)\b/g;
-const AUTH_PARAMETER_RE = /([?&#](?:code|state|nonce|access_token|id_token|refresh_token|client_secret|session_token|authorization|token)=)[^&#\s"'<>\\]*/gi;
+export const AUTH_PARAMETER_RE = /([?&#](?:code|state|nonce|access_token|id_token|refresh_token|client_secret|session_token|authorization|token)=)[^&#\s"'<>\\]*/gi;
 
 export function redactText(text: string, secrets: readonly string[]): string {
   let out = text;

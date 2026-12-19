@@ -7,6 +7,7 @@
     "packages/cli/src/commands/whoami.ts",
     "packages/cli/src/config.ts",
     "packages/cli/src/output.ts",
+    "shared/environment-values.ts",
     "shared/keyboard.ts",
     "shared/origins.ts",
     "shared/outcomes.ts",
@@ -24,6 +25,7 @@
     "src/agent/frame-policy.ts",
     "src/agent/intended-target.ts",
     "src/agent/literal-value.ts",
+    "src/agent/masked-recording.ts",
     "src/agent/navigation-guard.ts",
     "src/agent/network-assertions.ts",
     "src/agent/network-recorder.ts",
@@ -57,6 +59,7 @@
     "src/policy/action-safety.ts",
     "src/policy/target-policy.ts",
     "src/security/check-secrets.ts",
+    "src/security/credential-patterns.ts",
     "src/security/redaction.ts"
   ]
 }
